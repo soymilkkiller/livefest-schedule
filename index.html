@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>独占ステージ 社内コラボシフト</title>
+<meta name="claude:search" content="LIVE FEST 26 国内戦 12/9〜12/15 の独占ステージ社内コラボシフト表。日付ごと・時間ごとにどのチームが一緒にステージに入るかを一覧にし、チーム名を押すと自分の出番だけ光る。黒基調の時間割。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+/* VOICE work: 各チームが自分の出番を一目で探す時間割
+   IDEA 駅の発車標のような横長の時間割
+   PICTURE 日付×時間の表そのもの。押したチームのマスだけ赤く光る
+   COLOUR 黒、FESTの赤 #ff2d5f、青緑 #2ee6dc、白
+   TYPE Unbounded（時刻・日付）+ Zen Kaku Gothic New
+   LAYOUT 上に題とチームボタン、下に表。スマホは日付ごとのカード */
+:root{color-scheme:dark;--red:#ff2d5f;--cy:#2ee6dc;--line:rgba(255,255,255,.12);--panel:rgba(255,255,255,.05);--sub:#a7a7b0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:#fff;font:15px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.en{font-family:Unbounded,"Zen Kaku Gothic New",sans-serif;font-weight:800}
+.band{padding:clamp(24px,3.5vw,44px) max(4vw,16px)}
+.hero{background:radial-gradient(80% 140% at 0% 0%,#0d2a2c 0%,#000 60%);border-bottom:1px solid var(--line)}
+.brand{font-size:14px;color:#d8d8de}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:6px 0 4px;font-weight:900}
+.meta{color:var(--sub);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{font:700 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.chips button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:6px;width:100%;min-width:980px}
+th{font-size:13px;color:var(--sub);font-weight:700;text-align:left;padding:2px 8px;vertical-align:bottom}
+th .t{display:block;font-family:Unbounded,sans-serif;font-size:18px;color:#fff}
+td{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px;vertical-align:top;font-weight:700;line-height:1.45}
+td.day{background:none;border:0;padding:8px 4px;white-space:nowrap}
+td.day .d{font-family:Unbounded,sans-serif;font-size:20px}
+td.day .w{color:var(--sub);font-size:13px}
+td.day .flag{display:block;color:var(--red);font-size:12px;margin-top:2px}
+td.none{color:#55555e;font-weight:400}
+.m{display:inline-block;white-space:nowrap}
+.f{color:var(--sub);font-weight:400}
+.none{color:var(--sub);font-weight:400}
+.f::before{content:"＋"}
+td.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 22%,#000)}
+.m.hl{color:var(--red);background:#fff;border-radius:5px;padding:0 4px}
+.at{display:block;font-family:Unbounded,sans-serif;font-size:13px;color:var(--red);margin-bottom:2px}
+.mvp{display:block;font-size:12px;color:var(--cy)}
+.dim td:not(.day):not(.on){opacity:.35}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.note h2{font-size:16px;margin:0 0 4px;font-weight:900}
+.note p{margin:0;color:#d4d4da;font-size:14px}
+.cards{display:none}
+@media(max-width:700px){
+ .scroll{display:none}.cards{display:grid;gap:12px}
+ .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+ .card .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+ .card .hd .d{font-family:Unbounded,sans-serif;font-size:20px}
+ .card .hd .flag{color:var(--red);font-size:12px}
+ .row{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);font-weight:700}
+ .row .tm{font-family:Unbounded,sans-serif;font-size:13px}
+ .row.on{color:#fff;background:color-mix(in srgb,var(--red) 22%,#000);border-radius:8px;padding-inline:6px}
+ .dim .row:not(.on){opacity:.35}
+ .notes{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="brand en">LIVE FEST 26</div>
+ <h1>独占ステージ 社内コラボシフト</h1>
+ <p class="meta">12/9（水）〜12/15（火）　ラウンド1：12/9〜12/12　ラウンド2：12/13〜12/15（各日 23:59 まで）</p>
+ <div class="chips" id="chips" role="group" aria-label="チームで絞り込み"></div>
+</header>
+
+<main class="band">
+ <div class="scroll"><table id="tbl"></table></div>
+ <div class="cards" id="cards"></div>
+</main>
+
+<section class="band" style="border-top:1px solid var(--line)">
+ <div class="notes">
+  <div class="note"><h2>時間の決め方</h2><p>第一部の最後30分、または第二部開始30分後からコラボ。1チーム1日1回まで。1MBNOX は 19:45 までにラストコール。</p></div>
+  <div class="note"><h2>3:00 は Boiz × CROSS MVP本戦</h2><p>12/10〜12/15 毎日。各自PK・pickup → 同時にpickup開始でコラボ → 各ランキング上位3人SOLO → 団舞 → 全員ラスト60秒。各団MVPと夜の王MVPを決定。</p></div>
+  <div class="note"><h2>締め切り注意</h2><p>12/12 と 12/15 は 23:59 で締め切り。それまでにラストコールを終える。深夜3:00の回はその日の分。</p></div>
+ </div>
+</section>
+
+<script>
+{
+const days=[["12/9","水","ラウンド1 初日"],["12/10","木"],["12/11","金"],["12/12","土","ラウンド1 最終日"],["12/13","日","ラウンド2"],["12/14","月"],["12/15","火","最終日"]];
+const slots=[["3:00","Boiz × CROSS"],["夕方","第一部ラスト"],["夜","第二部 開始後"],["22:30〜","夜のステージ"]];
+const TEAMS=["UNiChuuu","1MBDEAR","1MBTwinkle","1MBERA","1MBFiora","1TBBoiz","1TBCROSS","KD Dreams","1MBNOX"];
+const BC={t:"3:00",m:["1TBBoiz","1TBCROSS"],tag:"MVP本戦"};
+const A={t:"16:30",m:["1MBERA","1MBDEAR","KD Dreams"]}, B={t:"16:30",m:["1MBERA","UNiChuuu","KD Dreams"]};
+const C={t:"19:00",m:["1MBFiora","UNiChuuu","1MBNOX"]}, D={t:"19:00",m:["1MBFiora","1MBDEAR","1MBNOX"]};
+const DATA=[
+ [null,{t:"17:00",m:["1MBERA","1MBFiora","KD Dreams","1MBNOX"]},{t:"21:00",m:["UNiChuuu","1MBDEAR"]},{t:"22:30〜23:55",m:["1TBBoiz","1TBCROSS","1MBTwinkle"]}],
+ [BC,A,C,null],[BC,B,D,null],[BC,A,C,null],[BC,B,D,null],[BC,A,C,null],
+ [{t:"3:00",m:["1TBBoiz","1TBCROSS"],tag:"MVP本戦 最終・夜の王MVP"},{t:"17:30",m:["1MBERA","1MBFiora","KD Dreams","1MBNOX"]},null,{t:"23:00〜23:30",m:["1TBBoiz","UNiChuuu","1MBDEAR","1MBTwinkle"],tag:"最終ステージ・23:30〜各自ラストスパート"}]
+];
+function cell(di,si){return DATA[di][si]||{m:[]}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const names=(c,nt)=>c.m.length?(c.t&&!nt?`<span class="at">${esc(c.t)}</span>`:"")+c.m.map(t=>`<span class="m" data-t="${esc(t)}">${esc(t)}</span>`).join("・")+(c.tag?`<span class="mvp">${esc(c.tag)}</span>`:""):`<span class="none">—</span>`;
+const tbl=document.getElementById("tbl");
+tbl.innerHTML=`<thead><tr><th></th>${slots.map(s=>`<th><span class="t">${s[0]}</span>${esc(s[1])}</th>`).join("")}</tr></thead><tbody>`+
+ days.map((d,di)=>`<tr><td class="day"><span class="d">${d[0]}</span> <span class="w">（${d[1]}）</span>${d[2]?`<span class="flag">${d[2]}</span>`:""}</td>${slots.map((s,si)=>{const c=cell(di,si);return `<td data-team="${[...c.m,...(c.f||[])].join("|")}">${names(c)}</td>`}).join("")}</tr>`).join("")+"</tbody>";
+document.getElementById("cards").innerHTML=days.map((d,di)=>`<div class="card"><div class="hd"><span class="d">${d[0]}</span><span>（${d[1]}）</span>${d[2]?`<span class="flag">${d[2]}</span>`:""}</div>${slots.map((s,si)=>cell(di,si)).filter(c=>c.m.length).map(c=>`<div class="row" data-team="${c.m.join("|")}"><span class="tm">${esc(c.t.replace(/〜.+/,"〜"))}</span><span>${names(c,1)}</span></div>`).join("")}</div>`).join("");
+const chips=document.getElementById("chips");
+chips.innerHTML=`<button type="button" data-k="" aria-pressed="true">全部</button>`+TEAMS.map(t=>`<button type="button" data-k="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("");
+function pick(k){
+ chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k?"true":"false"));
+ document.querySelectorAll("[data-team]").forEach(el=>el.classList.toggle("on",!!k&&el.dataset.team.split("|").includes(k)));
+ document.querySelectorAll(".m").forEach(el=>el.classList.toggle("hl",!!k&&el.dataset.t===k));
+ document.body.classList.toggle("dim",!!k);
+ try{localStorage.setItem("shift-team",k)}catch(e){}
+}
+chips.addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.k)});
+let saved="";try{saved=localStorage.getItem("shift-team")||""}catch(e){}
+const q=new URLSearchParams(location.search).get("team")||"";
+const qt=TEAMS.find(t=>t.replace(/\s/g,"").toLowerCase()===q.replace(/\s/g,"").toLowerCase());
+pick(qt||(TEAMS.includes(saved)?saved:""));
+}
+</script>
+</body>
+</html>
